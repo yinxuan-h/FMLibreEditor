@@ -19,19 +19,26 @@ The game shows a change once you press **Continue** in FM.
   commands. The tabs (Ctrl+1 to 7), the list's search (Ctrl+F), Edit (Ctrl+E), Apply (Ctrl+S)
   and Reload data (Ctrl+R) have shortcuts too, with ⌘ on macOS.
 - See each nation's men's and women's national team in the Clubs tab (its **National teams**
-  switch), with the players the game lists for its senior team. On Apple silicon Macs, its
-  profile also shows, read only, the year its federation was founded, the nation's continent and
-  the federation's staff, team by team, each with their job in the national team.
-- Logos, flags and faces come from your graphics packs.
+  switch), with the players the game lists for its senior team. On Windows and Apple silicon
+  Macs, its profile also shows, read only, the year its federation was founded, the nation's
+  continent and the federation's staff, team by team, each with their job in the national team.
+- Logos, flags and faces come from your graphics packs. Where a pack has none, the app shows the
+  game's own: FM27 ships club logos, photos of players, flags and competition logos for the leagues
+  it has licences for. Initials stand in where neither has a picture.
 
 ![The player list and a player's profile](images/players.png)
 
 ## Edit a player or a member of staff
 
 - Attributes, abilities, positions, personality, traits, reputation and more.
+- While you edit a player, the current ability his attributes and positions fit, as FM's own
+  editors recommend one: one click puts it in, so raised attributes are not pulled back down by
+  the game.
 - Contracts with their bonuses and clauses. One click extends a contract by five years.
 - Rename a player: first, last, common and full name. The game keeps names in its saves, so a
   new name stays once you save.
+- Make your own manager unsackable, as the game's own No Sacking does: Unsackable, in the
+  contract box of his profile, is a yes or no you tick while you edit him.
 
 ## Fix things in one click
 
@@ -40,6 +47,9 @@ The game shows a change once you press **Continue** in FM.
 - **Team at its best** heals, inspires and refreshes a whole team and takes its cohesion and
   tactic to the top in one press. **Destroy**, after a question, does the other way round.
   One Undo takes either back.
+- **Set tactics** sets how well every player of a team knows the tactic it plays to any
+  percentage from 10 to 100, as weeks of training on it would, rather than all the way to the
+  top.
 - **Batch traits** gives every player of a team the traits you pick, or takes them away.
 - **Recipes**: ready-made sets of changes for one player or one club, each shown value by value
   before anything is written and taken back with one Undo. Make a wonderkid (21 or younger),
@@ -52,6 +62,13 @@ The game shows a change once you press **Continue** in FM.
 Freeze a player's attributes, energy and match sharpness, a whole team's from its squad tab,
 or a club's money. While the app runs, they do not go down, and the app freezes them again
 when you connect to that save another time.
+
+Boost for the match, the box after them in a squad tab, gives every attribute of every player
+its best (20, and 1 for injury proneness and dirtiness) until the game's day changes, then puts
+each back as it was, one the game changed meanwhile too. It is for one match day: the box can be
+ticked only on a day the team plays a match (the editor reads the game's fixtures), and its hover
+says when the team plays next. Keep the app open: closed, it leaves the boost in the game until
+it connects again and puts it back. A value you write yourself during the boost stays yours.
 
 ## Transfers and staff moves
 
@@ -87,8 +104,8 @@ when you connect to that save another time.
 
 ## Follow a career
 
-The app notes every player's abilities, value and attributes about once a week of the game's
-time, whenever it reads the game. A profile's **Development** tab draws them over time and
+While the app is open, it notes every player's abilities, value and attributes once a week of
+the game's time. A profile's **Development** tab draws them over time and
 lists the attributes that changed. A note under his abilities, arrows beside the attributes
 and a club's squad say who gained and who lost over the last year.
 
