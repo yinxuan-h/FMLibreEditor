@@ -33,13 +33,13 @@ prize_money = true
 
 # A club's sponsorship deals (layout.toml, [sponsorship]; #114) were read on this build and matched to the entries of
 # VfB Stuttgart's Sponsorship screen, by amount and date, in the reports of the issue; not read by this editor on it yet.
-sponsorships = true
+sponsorships = false
 
 # The rules competitions register their squads under (layout.toml, [rules]), on the same save: 426 competitions with
 # squad rules, 451 kinds; the Turkish Super League's six (at most 14 foreign players, 10 foreign over 24, 3
 # goalkeepers and 28 in all; at least 4 national players under 23 and 2 domestic goalkeepers) and the Premier
 # League's two (at least 8 homegrown, at most 25) as the game's competition rules screen shows them.
-squad_rules = true
+squad_rules = false
 
 # game_plugin as mapped in memory; these values identify the build.
 [plugin]
