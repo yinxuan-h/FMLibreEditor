@@ -639,7 +639,8 @@ mod tests {
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
                 "FM27 Steam build 27154886 (macOS, Apple silicon)",
-                "FM27 (Epic Games Store)"
+                "FM27 Epic Games 27.1.0",
+                "FM27 Epic Games 27.2.0",
             ]
         );
     }

@@ -1590,6 +1590,7 @@ const BUILDS: &[&str] = &[
     include_str!("../../../profiles/fm27/steam-27154886-macos-x86_64.toml"),
     include_str!("../../../profiles/fm27/steam-27154886-macos-arm64.toml"),
     include_str!("../../../profiles/fm27/epic-27.1.0.toml"),
+    include_str!("../../../profiles/fm27/epic-27.2.0.toml"),
 ];
 
 /// The built-in object layout for `edition`, if there is one.
@@ -2443,7 +2444,8 @@ mod tests {
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
                 "FM27 Steam build 27154886 (macOS, Intel)",
                 "FM27 Steam build 27154886 (macOS, Apple silicon)",
-                "FM27 (Epic Games Store)",
+                "FM27 Epic Games 27.1.0",
+                "FM27 Epic Games 27.2.0",
             ]
         );
     }
@@ -2540,12 +2542,13 @@ mod tests {
         assert_eq!(
             checked,
             [
-                "FM27 (Epic Games Store)",
                 "FM27 0.9.2409.0 (Game Pass)",
                 "FM27 0.9.2435.0 (Game Pass)",
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
                 "FM27 0.9.2667.0 (Game Pass)",
+                "FM27 Epic Games 27.1.0",
+                "FM27 Epic Games 27.2.0",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26340721 (27.0.0, macOS, Apple silicon)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
@@ -2577,6 +2580,7 @@ mod tests {
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
                 "FM27 0.9.2667.0 (Game Pass)",
+                "FM27 Epic Games 27.2.0",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
@@ -2610,7 +2614,8 @@ mod tests {
                 "FM27 Steam build 27154886",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
-                "FM27 Steam build 27154886 (macOS, Apple silicon)"
+                "FM27 Steam build 27154886 (macOS, Apple silicon)",
+                "FM27 Epic Games 27.2.0",
             ]
         );
     }
@@ -2641,7 +2646,8 @@ mod tests {
                 "FM27 Steam build 26620374",
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 27154886",
-                "FM27 (Epic Games Store)"
+                "FM27 Epic Games 27.1.0",
+                "FM27 Epic Games 27.2.0",
             ]
         );
         assert_eq!(
@@ -2704,10 +2710,17 @@ mod tests {
                 .map(|profile| profile.name)
                 .collect()
         };
-        assert_eq!(familiarity_moved(true), ["FM27 0.9.2667.0 (Game Pass)", "FM27 Steam build 27154886"]);
+        assert_eq!(familiarity_moved(true),
+                   [
+                       "FM27 0.9.2667.0 (Game Pass)",
+                       "FM27 Steam build 27154886",
+                       "FM27 Epic Games 27.2.0",
+                   ]);
         assert_eq!(
             familiarity_moved(false),
-            ["FM27 Steam build 27154886 (macOS, Intel)", "FM27 Steam build 27154886 (macOS, Apple silicon)"]
+            [
+                "FM27 Steam build 27154886 (macOS, Intel)",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)"]
         );
         let club_of =
             |profile: &BuildProfile| profile.layout.0.get("familiarity").and_then(|fields| fields.get("club")).copied();
