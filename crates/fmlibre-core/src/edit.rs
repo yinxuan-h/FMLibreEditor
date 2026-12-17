@@ -707,9 +707,19 @@ impl PlayerSummary {
             }
             return;
         }
+        // A preferred move: one bit of the mask the list's filter reads.
+        if let Some(bit) = field.strip_prefix("trait.").and_then(|n| n.parse::<u8>().ok()) {
+            if bit < 64 {
+                let mask = 1u64 << bit;
+                self.traits = if value != 0 { self.traits | mask } else { self.traits & !mask };
+            }
+            return;
+        }
         match field {
             "current_ability" => self.current_ability = value as u16,
             "potential_ability" => self.potential_ability = value as i16,
+            "height" => self.height_cm = value as u16,
+            "contract.wage" => self.wage = Some(value as i32),
             "contract.expires" => self.contract_expires = FmDate::from_number(value),
             // The age follows from the game's date, which the caller has (see `note_birth`).
             "date_of_birth" => self.date_of_birth = FmDate::from_number(value),
@@ -955,17 +965,55 @@ impl From<fmlibre_mem::Error> for EditError {
     }
 }
 
+/// The fields of each kind of object, worked out from the session's layout the first time they are asked for: a mass
+/// edit, an undo or the change log asks for a field once per change, and working out the whole table for each one holds
+/// the connection for a noticeable time over thousands of changes.
+#[derive(Default)]
+pub(crate) struct FieldTables([std::sync::OnceLock<FieldTable>; 5]);
+
+struct FieldTable {
+    fields: Vec<Field>,
+    /// Where each field is in `fields`, by its key.
+    by_key: std::collections::HashMap<String, usize>,
+}
+
+impl FieldTables {
+    fn of(&self, layout: &Layout, entity: Entity) -> &FieldTable {
+        let slot = match entity {
+            Entity::Player => 0,
+            Entity::Staff => 1,
+            Entity::Club => 2,
+            Entity::NationalTeam => 3,
+            Entity::Competition => 4,
+        };
+        self.0[slot].get_or_init(|| {
+            let fields = fields(layout, entity);
+            // The first field of a key wins, as a search through the table in order found it.
+            let mut by_key = std::collections::HashMap::with_capacity(fields.len());
+            for (i, field) in fields.iter().enumerate() {
+                by_key.entry(field.key.clone()).or_insert(i);
+            }
+            FieldTable { fields, by_key }
+        })
+    }
+}
+
 impl Session {
     /// The fields of `entity` the editor can change.
+    ///
+    /// They are worked out from [`Session::layout`] the first time they are asked for and kept: the layout is not to be
+    /// changed after that.
     pub fn fields(&self, entity: Entity) -> Vec<Field> {
-        fields(&self.layout, entity)
+        self.field_tables.of(&self.layout, entity).fields.clone()
     }
 
     /// The field of `entity` called `key`.
     pub fn field(&self, entity: Entity, key: &str) -> Result<Field, EditError> {
-        self.fields(entity)
-            .into_iter()
-            .find(|f| f.key == key)
+        let table = self.field_tables.of(&self.layout, entity);
+        table
+            .by_key
+            .get(key)
+            .map(|&i| table.fields[i].clone())
             .ok_or_else(|| EditError::UnknownField { entity, key: key.to_owned() })
     }
 
@@ -1861,28 +1909,13 @@ mod tests {
         let mut player = PlayerSummary {
             uid: 1,
             name: "A".to_owned(),
-            full_name: None,
-            date_of_birth: None,
             age: None,
-            nation: None,
-            nation_uid: None,
-            club: None,
-            club_uid: None,
             positions: vec!["st"],
-            contract_expires: None,
             current_ability: 120,
             potential_ability: 150,
             position_ratings,
-            nation_address: 0,
-            secondary_nations: Vec::new(),
             attributes: vec![10; crate::ATTRIBUTE_GROUPS.iter().map(|(_, keys)| keys.len()).sum()],
-            transfer_listed: false,
-            loan_listed: false,
-            transfer_value: None,
-            woman: None,
-            made_by_game: None,
-            address: 0,
-            shift: 0,
+            ..PlayerSummary::test(1, "A")
         };
         player.note_change("current_ability", 130);
         player.note_change("potential_ability", 160);
@@ -1890,11 +1923,18 @@ mod tests {
         player.note_change("attribute.finishing", 18);
         player.note_change("contract.transfer_listed", 1);
         player.note_change("contract.expires", 20290630);
+        player.note_change("contract.wage", 12_000);
+        player.note_change("height", 184);
+        player.note_change("trait.7", 1);
+        player.note_change("trait.7", 0);
+        player.note_change("trait.61", 1);
         assert_eq!(player.attributes[crate::filter::player_attribute("finishing").unwrap()], 18);
         assert!(player.transfer_listed && !player.loan_listed);
         assert_eq!((player.current_ability, player.potential_ability), (130, 160));
         assert_eq!(player.positions, ["dc", "st"]);
         assert_eq!(player.contract_expires, Some(FmDate { year: 2029, month: 6, day: 30 }));
+        assert_eq!((player.wage, player.height_cm), (Some(12_000), 184));
+        assert_eq!(player.traits, 1 << 61);
         player.note_change("position.st", 10);
         assert_eq!(player.positions, ["dc"]);
 
@@ -1931,6 +1971,30 @@ mod tests {
         // Without the game's date the age is not known.
         member.note_birth(None);
         assert_eq!(member.age, None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_session_gives_the_fields_its_layout_has() {
+        let layout = crate::layout_for(27).expect("FM27 layout");
+        let process =
+            fmlibre_mem::Process::open_read_write(std::process::id()).expect("the test opens its own process");
+        let session = Session::over(process, layout.clone());
+        for entity in [Entity::Player, Entity::Staff, Entity::Club, Entity::NationalTeam, Entity::Competition] {
+            let worked_out = fields(&layout, entity);
+            // Asked twice: the second answer comes from the table kept after the first.
+            for _ in 0..2 {
+                assert_eq!(format!("{:?}", session.fields(entity)), format!("{worked_out:?}"), "{entity:?}");
+                for field in &worked_out {
+                    let found = session.field(entity, &field.key).expect("a field of the table");
+                    assert_eq!(format!("{found:?}"), format!("{field:?}"), "{entity:?} {}", field.key);
+                }
+            }
+            assert!(matches!(
+                session.field(entity, "no_such_field"),
+                Err(EditError::UnknownField { entity: e, key }) if e == entity && key == "no_such_field"
+            ));
+        }
     }
 
     #[test]

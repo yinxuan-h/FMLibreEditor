@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { ClubFilterBar, countClubFilters, readClubFields, toClubFilter, type ClubFilterFields } from "./ClubFilters";
 import { ClubProfile, readTab, type ClubTab } from "./ClubProfile";
 import { ExportButton } from "./ExportDialog";
@@ -7,6 +7,7 @@ import { ListBrowser, type ListRequest } from "./ListBrowser";
 import { MassEditButton } from "./MassEditDialog";
 import { ClubLogo, NationFlag, PICTURE_SIZE, WithPicture } from "./Picture";
 import { ReputationMeter } from "./ProfileParts";
+import { useShownVersion } from "./shownVersion";
 import { restored, useSnapshot } from "./restore";
 import type { ClubSummary } from "./types";
 
@@ -22,10 +23,12 @@ interface ClubBrowserProps {
 }
 
 /** The clubs table with the profile of the selected club beside it. */
-export function ClubBrowser({ version, active, request, scope }: ClubBrowserProps) {
+function ClubBrowserView({ version, active, request, scope }: ClubBrowserProps) {
   // It starts as it was before the language was switched, if it was (see `restore.ts`).
   const [fields, setFields] = useState<ClubFilterFields>(() => restored("clubFilters", readClubFields));
   useSnapshot("clubFilters", () => fields);
+  // The leagues the filter offers are asked for again when the list is shown after the data changed, as its rows are.
+  const shownVersion = useShownVersion(version, active);
   // The tab of the club profile is kept here, so that the next club picked opens on the squad when this one did.
   const [tab, setTab] = useState<ClubTab>(() => restored("clubTab", readTab));
   useSnapshot("clubTab", () => tab);
@@ -44,7 +47,7 @@ export function ClubBrowser({ version, active, request, scope }: ClubBrowserProp
       empty={(query) => clubListText.empty(query, filter !== undefined)}
       scope={scope}
       filterBar={
-        <ClubFilterBar fields={fields} onChange={setFields} active={countClubFilters(filter)} version={version} />
+        <ClubFilterBar fields={fields} onChange={setFields} active={countClubFilters(filter)} version={shownVersion} />
       }
       toolbarActions={(list) => (
         <>
@@ -71,16 +74,19 @@ export function ClubBrowser({ version, active, request, scope }: ClubBrowserProp
   );
 }
 
+/** Drawn again only when what it is given changes, not whenever the app around it is. */
+export const ClubBrowser = memo(ClubBrowserView);
+
 function ClubCells({ club: c }: { club: ClubSummary }) {
   return (
     <>
-      <td className="col-name" title={c.name}>
+      {/* A row is one line: the hover text has the short name. */}
+      <td className="col-name" title={c.shortName && c.shortName !== c.name ? `${c.name}\n${c.shortName}` : c.name}>
         <WithPicture picture={<ClubLogo uid={c.uid} name={c.name} size={PICTURE_SIZE.clubRowLogo} />}>
           <div className="name">
             <span className="name-text">{c.name}</span>
             {c.women && <span className="tag women">{clubListText.women}</span>}
           </div>
-          {c.shortName && c.shortName !== c.name && <div className="sub">{c.shortName}</div>}
         </WithPicture>
       </td>
       {/* The hover text has what a long nation or league is cut to. */}

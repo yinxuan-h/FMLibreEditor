@@ -631,16 +631,18 @@ mod tests {
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
                 "FM27 0.9.2667.0 (Game Pass)",
+                "FM27 0.9.2701.0 (Game Pass)",
                 "FM27 Steam build 26577676",
                 "FM27 Steam build 26620374",
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 27154886",
+                "FM27 Steam build 27314995",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
                 "FM27 Steam build 27154886 (macOS, Apple silicon)",
-                "FM27 Epic Games 27.1.0",
-                "FM27 Epic Games 27.2.0",
+                "FM27 Steam build 27314995 (macOS, Apple silicon)",
+                "FM27 (Epic Games Store)"
             ]
         );
     }

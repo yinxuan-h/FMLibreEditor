@@ -5,6 +5,7 @@
 
 mod addressables;
 mod arranged;
+mod best_eleven;
 #[cfg(target_os = "macos")]
 pub mod bridge_setup;
 mod calibrate;
@@ -12,6 +13,7 @@ mod clauses;
 mod clubs;
 mod coded;
 mod cohesion;
+mod columns;
 mod concerns;
 mod date;
 mod details;
@@ -45,6 +47,7 @@ mod relations;
 mod retirement;
 pub mod rtti;
 mod rules;
+mod save_file;
 mod scan;
 mod scout_lists;
 mod scouting;
@@ -67,6 +70,9 @@ mod unity;
 mod youth_intake;
 
 pub use arranged::{Arranged, ArrangedPlan, LoanDeal, TransferShares, season_loan_end};
+pub use best_eleven::{
+    BestEleven, ElevenPick, ElevenPlace, ElevenSquad, PlaceFit, Unavailable, best_eleven, eleven_gain, place_fit,
+};
 pub use calibrate::{ArrayRef, EntityArrays, calibrate};
 pub use clauses::{
     ClausePlan, ClauseSet, MOST_CLAUSE_AMOUNT, MOST_CLAUSE_CONDITION, RELEASE_CLAUSE, RELEASE_CLAUSES,
@@ -79,6 +85,7 @@ pub use clubs::{
 };
 pub use coded::Coded;
 pub use cohesion::{COHESION_RANGE, CohesionPlan, CohesionSet};
+pub use columns::{ColumnValue, PlayerColumn, StaffColumn, player_extra, staff_extra};
 pub use concerns::{ABOUT_A_TEAMMATE, People};
 pub use date::FmDate;
 pub use details::{
@@ -96,12 +103,12 @@ pub use export::{ChangeRow, ExportFormat, ExportHeader, Exported, export_changes
 pub use familiarity::{Familiarity, TacticsPlan, TacticsSet, TrainingHistory};
 pub use filter::{
     AttributeBound, ClubFilter, PlayerFilter, PlayerListFilter, PlayerOrder, PlayerSort, StaffFilter, StaffOrder,
-    StaffSort, sort_players, sort_staff,
+    StaffSort, StrongFoot, sort_players, sort_players_by, sort_staff, sort_staff_by,
 };
 pub use fixtures::{FixtureError, Fixtures, Match};
 pub use game::{GAME_EXE, GAME_PLUGIN, GameInfo, Storefront};
 pub use game_pictures::GamePictures;
-pub use graphics::{GraphicsCounts, GraphicsIndex, Picture};
+pub use graphics::{GraphicsCounts, GraphicsIndex, Picture, logo_accent};
 pub use health::{Check, CheckResult, DateEvidence, DateFit, Health, Lock, STRUCTURE};
 pub use index::{Listed, SearchIndex};
 pub use loans::{LastClub, LoanDetails, LoanEnd, LoanTerms};
@@ -120,7 +127,7 @@ pub use national::{
 pub use next_sale::{ClubSaleShares, NextSale, NextSaleError, OWED, OwedClubs, PAID, SaleShare};
 pub use object_pool::ObjectPool;
 pub use players::{
-    Nation, PLAYABLE_RATING, PlayerIndex, PlayerSummary, fill_secondary_nations, is_woman, nations, read_players,
+    Nation, PLAYABLE_RATING, PlayerIndex, PlayerSummary, TieNames, fill_tie_names, is_woman, nations, read_players,
 };
 pub use prize_money::{
     Competition, CompetitionPrizes, MOST_PRIZE, PrizeAmount, PrizeChange, PrizeEdit, PrizeError, PrizeMoney,
@@ -132,21 +139,24 @@ pub use profile::{
     layout_for, layout_lender, layout_of, profile_for, profile_text,
 };
 pub use recipes::{Kept, LeftOut, RECIPES, Recipe, RecipeError, RecipePlan, Subject, recipe};
-pub use relations::{HOMEGROWN_RULES, Relation, RelationPlan, RelationSet, Tie, TieTarget, secondary_nation_names};
+pub use relations::{
+    HOMEGROWN_RULES, Relation, RelationPlan, RelationSet, Tie, TieTarget, secondary_nation_names, trained_names,
+};
 pub use retirement::{PlannedRetirement, RetirementPlan, RetirementSet};
 pub use rules::{
     CompetitionRules, MOST_RULE_VALUE, RecordedRule, Registration, RuleChange, RuleEdit, RuleError, RulePlaces,
     RuleReadError, RuleRecord, RuleSource, RuleUnavailable, Season, SeasonTurn, SquadRule,
 };
+pub use save_file::SaveFile;
 pub use scan::{ArrayCandidate, ScanOptions, VtableCount, scan_object_arrays};
 pub use scout_lists::{
     KIND_MOST, KindCount, OPPORTUNITY_KINDS, Opportunities, Opportunity, OpportunityKind, OpportunityRequest,
     POOL_MOST, Similar, SimilarPlayer, SimilarRequest, Starter, Why,
 };
 pub use scouting::{
-    Buyer, ClubTactic, Fitting, LIKELY, Line, NOT_FOR_SALE, Phase, Purpose, ROLES, Reason, Role, SCOUT_POSITIONS,
-    ScoutError, ScoutOrder, ScoutPosition, ScoutRequest, Scouted, Side, Suggestion, TacticSlot, role, role_of_mask,
-    scout_position,
+    Buyer, ClubTactic, ElevenOf, Fitting, LIKELY, Line, NOT_FOR_SALE, Phase, Purpose, ROLES, Reason, Role,
+    RoleAttribute, RoleFit, SCOUT_POSITIONS, ScoutError, ScoutOrder, ScoutPosition, ScoutRequest, Scouted, Side,
+    Suggestion, TacticSlot, role, role_fit, role_of_mask, scout_position,
 };
 pub use session::{
     ArraySource, FinanceClass, IGNORE_PROFILES, SaveVouched, Session, SessionError, find_game, profiles_ignored,
@@ -169,7 +179,9 @@ pub use substitutes::{
 };
 pub use tactical_areas::area_options;
 pub use text::{fold, is_name_like, read_fm_string, read_name_entry};
-pub use timeline::{Earlier, Progress, RECORD_EVERY_DAYS, Timeline, timeline_fields, timeline_values};
+pub use timeline::{
+    DEVELOPMENT_GIVEN, Earlier, Progress, RECORD_EVERY_DAYS, Timeline, timeline_fields, timeline_values,
+};
 pub use transfer::{Amounts, ClubMoney, ClubMove, FeePlan, MAX_FEE, MoveError, MovePlan, MoveTerms, Paid, RoomMaker};
 pub use tree::Tree;
 pub use youth_intake::{City, INTAKE_AGE, Intake, IntakePlayer, IntakeTeam, MADE_BY_GAME, YouthIntakes};
